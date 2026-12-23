@@ -162,32 +162,25 @@
 
 ## 下载
 
-由于大文件经当前网页上传通道多次超时，Release 中把精简版 APK 以 **5 MiB 分卷**提供，共 23 个 `.part001`–`.part023`。全部下载到同一目录后合并即可，合并后校验值不变。
+精简版 APK 已作为单个文件放在 **Releases**：
 
-- `QzxySlim-6.5.28-arm64-noads.apk.part001` … `.part023`（推荐；合并后 119,074,160 字节）  
-  合并后 SHA-256：`98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`
-- `QzxyAdfree-LSPosed-1.4-6.5.31.apk`（独立 LSPosed 去广告模块，125,965 字节）  
+- [QzxySlim-6.5.28-arm64-noads.apk](https://github.com/Wuzhsh2333/qzxy-slim/releases/download/v1.0.0/QzxySlim-6.5.28-arm64-noads.apk)（推荐，119,074,160 字节）  
+  SHA-256：`98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`
+- [QzxyAdfree-LSPosed-1.4-6.5.31.apk](https://github.com/Wuzhsh2333/qzxy-slim/releases/download/v1.0.0/QzxyAdfree-LSPosed-1.4-6.5.31.apk)（独立 LSPosed 去广告模块，125,965 字节）  
   SHA-256：`D1970EF597CF8E327CC1FD8474721E1C1B6BEC3A862A617EB1663F18C34A4BB5`
-- 6.5.28 修复原版 `QzxyCampus-6.5.28-fix92-base.apk`（188,260,258 字节，SHA-256 `0077EF0E21A0AE9EBACCC70A3283DFC7E8013EED6E729096D6453A05FB1ABCC8`）不再重复上传；请从公开来源 [MT 论坛 thread-172614](https://bbs.binmt.cc/thread-172614-1-1.html) 获取。
+- 6.5.28 修复原版 `QzxyCampus-6.5.28-fix92-base.apk`（188,260,258 字节，SHA-256 `0077EF0E21A0AE9EBACCC70A3283DFC7E8013EED6E729096D6453A05FB1ABCC8`）未重复上传；请从公开来源 [MT 论坛 thread-172614](https://bbs.binmt.cc/thread-172614-1-1.html) 获取。
 
-### 合并分卷
+下载后建议核对 SHA-256；完整校验和见 [SHA256SUMS.txt](SHA256SUMS.txt)。
 
-将全部 `.part001`–`.part023` 放在同一目录，然后 PowerShell 执行：
+## 安装
 
 ```powershell
-$base = Join-Path $PWD "QzxySlim-6.5.28-arm64-noads.apk"
-$out = [IO.File]::Create($base)
-Get-ChildItem "QzxySlim-6.5.28-arm64-noads.apk.part*" | Sort-Object Name | ForEach-Object {
-    $in = [IO.File]::OpenRead($_.FullName)
-    $in.CopyTo($out); $in.Close()
-}
-$out.Close()
-Get-FileHash $base -Algorithm SHA256
+# 备份数据后卸载原版（签名不同无法覆盖安装）
+adb uninstall com.klcxkj.zqxy
+
+# 安装精简版
+adb install "QzxySlim-6.5.28-arm64-noads.apk"
 ```
-
-Linux/macOS：`cat QzxySlim-6.5.28-arm64-noads.apk.part* > QzxySlim-6.5.28-arm64-noads.apk`
-
-合并后 SHA-256 应为 `98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`。完整校验和见 [SHA256SUMS.txt](SHA256SUMS.txt)。
 
 ## 仓库结构
 
