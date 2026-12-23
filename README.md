@@ -154,7 +154,7 @@
 如果必须保留 6.5.31 最新功能，可在 **Root + LSPosed** 环境下使用适配 6.5.31 的去广告模块：
 
 1. 安装 6.5.31 原版 APK；
-2. 安装 `趣智去广告_LSPosed_1.4_适配6.5.31.apk`；
+2. 安装 `QzxyAdfree-LSPosed-1.4-6.5.31.apk`；
 3. 在 LSPosed 中启用模块，作用域勾选“趣智校园”；
 4. 强行停止并重新打开趣智校园。
 
@@ -162,26 +162,32 @@
 
 ## 下载
 
-由于 APK 体积超过 GitHub 普通 Git 仓库 100 MB 的单文件限制，本项目不把 APK 提交到 Git，而是放在 **Releases**：
+由于大文件经当前网页上传通道多次超时，Release 中把精简版 APK 以 **5 MiB 分卷**提供，共 23 个 `.part001`–`.part023`。全部下载到同一目录后合并即可，合并后校验值不变。
 
-- `趣智校园_6.5.28_精简无广告.apk`（推荐）：119,074,160 字节  
-  SHA-256：`98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`
-- `趣智校园_6.5.28_修复原版.apk`：188,260,258 字节  
-  SHA-256：`0077EF0E21A0AE9EBACCC70A3283DFC7E8013EED6E729096D6453A05FB1ABCC8`
-- `趣智去广告_LSPosed_1.4_适配6.5.31.apk`：125,965 字节  
+- `QzxySlim-6.5.28-arm64-noads.apk.part001` … `.part023`（推荐；合并后 119,074,160 字节）  
+  合并后 SHA-256：`98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`
+- `QzxyAdfree-LSPosed-1.4-6.5.31.apk`（独立 LSPosed 去广告模块，125,965 字节）  
   SHA-256：`D1970EF597CF8E327CC1FD8474721E1C1B6BEC3A862A617EB1663F18C34A4BB5`
+- 6.5.28 修复原版 `QzxyCampus-6.5.28-fix92-base.apk`（188,260,258 字节，SHA-256 `0077EF0E21A0AE9EBACCC70A3283DFC7E8013EED6E729096D6453A05FB1ABCC8`）不再重复上传；请从公开来源 [MT 论坛 thread-172614](https://bbs.binmt.cc/thread-172614-1-1.html) 获取。
 
-完整校验和见 [SHA256SUMS.txt](SHA256SUMS.txt)。
+### 合并分卷
 
-## 安装
+将全部 `.part001`–`.part023` 放在同一目录，然后 PowerShell 执行：
 
 ```powershell
-# 备份数据后卸载原版（签名不同无法覆盖安装）
-adb uninstall com.klcxkj.zqxy
-
-# 安装精简版
-adb install "趣智校园_6.5.28_精简无广告.apk"
+$base = Join-Path $PWD "QzxySlim-6.5.28-arm64-noads.apk"
+$out = [IO.File]::Create($base)
+Get-ChildItem "QzxySlim-6.5.28-arm64-noads.apk.part*" | Sort-Object Name | ForEach-Object {
+    $in = [IO.File]::OpenRead($_.FullName)
+    $in.CopyTo($out); $in.Close()
+}
+$out.Close()
+Get-FileHash $base -Algorithm SHA256
 ```
+
+Linux/macOS：`cat QzxySlim-6.5.28-arm64-noads.apk.part* > QzxySlim-6.5.28-arm64-noads.apk`
+
+合并后 SHA-256 应为 `98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`。完整校验和见 [SHA256SUMS.txt](SHA256SUMS.txt)。
 
 ## 仓库结构
 
@@ -191,7 +197,6 @@ qzxy-slim/
 ├── RELEASE_NOTES.md
 ├── SHA256SUMS.txt
 ├── NOTICE.md
-├── .gitignore
 ├── 逆向分析与精简报告.md
 ├── 网易易盾脱壳AI修补手册_原帖版.md
 ├── login.png
@@ -208,7 +213,7 @@ qzxy-slim/
 java -Xmx6g '-Dfile.encoding=UTF-8' -jar apktool_3.0.3.jar d -f 趣智校园_6.5.28_fix92_signed.apk -o fixed_apktool
 
 # 2. 复制为 slim_apktool，运行 smali 补丁（先修改脚本顶部 root 路径）
-python tools\patch_slim_smali.py
+python patch_slim_smali.py
 
 # 3. 删除 lib\armeabi-v7a、22 个广告 arm64 库和 51 个广告 assets
 

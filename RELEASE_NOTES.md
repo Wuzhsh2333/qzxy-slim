@@ -34,19 +34,36 @@
 
 ## Release 资产
 
+由于当前网络环境上传大文件多次超时，精简版 APK 被切成 **23 个 5 MiB 分卷**（最后一片略小），全部放在本 Release：
+
 | 文件 | 大小（字节） | SHA-256 |
 |---|---:|---|
-| `趣智校园_6.5.28_精简无广告.apk` | 119,074,160 | `98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348` |
-| `趣智校园_6.5.28_修复原版.apk` | 188,260,258 | `0077EF0E21A0AE9EBACCC70A3283DFC7E8013EED6E729096D6453A05FB1ABCC8` |
-| `趣智去广告_LSPosed_1.4_适配6.5.31.apk` | 125,965 | `D1970EF597CF8E327CC1FD8474721E1C1B6BEC3A862A617EB1663F18C34A4BB5` |
+| `QzxySlim-6.5.28-arm64-noads.apk.part001` … `.part023` | 合并后 119,074,160 | 合并后 `98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348` |
+| `QzxyAdfree-LSPosed-1.4-6.5.31.apk` | 125,965 | `D1970EF597CF8E327CC1FD8474721E1C1B6BEC3A862A617EB1663F18C34A4BB5` |
 
-## 安装提示
+6.5.28 修复原版（188,260,258 字节，SHA-256 `0077EF0E21A0AE9EBACCC70A3283DFC7E8013EED6E729096D6453A05FB1ABCC8`）不再重复上传；请从公开来源 https://bbs.binmt.cc/thread-172614-1-1.html 获取。
+
+## 合并分卷与安装提示
 
 先备份数据；由于签名不同，需要卸载官方版或其他修复版后再安装。卸载会清除应用数据。
 
+将全部 `.part001`–`.part023` 下载到同一目录，PowerShell 执行：
+
+```powershell
+$out = [IO.File]::Create("$PWD\QzxySlim-6.5.28-arm64-noads.apk")
+Get-ChildItem "QzxySlim-6.5.28-arm64-noads.apk.part*" | Sort-Object Name | ForEach-Object {
+    $in = [IO.File]::OpenRead($_.FullName)
+    $in.CopyTo($out); $in.Close()
+}
+$out.Close()
+Get-FileHash ".\QzxySlim-6.5.28-arm64-noads.apk" -Algorithm SHA256
+```
+
+Linux/macOS 用 `cat QzxySlim-6.5.28-arm64-noads.apk.part* > QzxySlim-6.5.28-arm64-noads.apk`。合并后 SHA-256 必须为 `98A4F0D89E288CEC62E53692D0A005243E94D06BF77C87F6FD77DBD129531348`，然后：
+
 ```powershell
 adb uninstall com.klcxkj.zqxy
-adb install "趣智校园_6.5.28_精简无广告.apk"
+adb install "QzxySlim-6.5.28-arm64-noads.apk"
 ```
 
 ## 来源与声明
