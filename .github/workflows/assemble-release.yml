@@ -1,0 +1,46 @@
+name: Assemble single release APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/assemble-release.yml
+
+permissions:
+  contents: write
+
+jobs:
+  assemble-release-asset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and assemble APK parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p parts
+          for i in $(seq 1 23); do
+            n=$(printf "%03d" "$i")
+            curl --fail --location --retry 5 --retry-delay 3 \
+              --output "parts/QzxySlim-6.5.28-arm64-noads.apk.part${n}" \
+              "https://github.com/Wuzhsh2333/qzxy-slim/releases/download/v1.0.0/QzxySlim-6.5.28-arm64-noads.apk.part${n}"
+          done
+          cat parts/QzxySlim-6.5.28-arm64-noads.apk.part* > QzxySlim-6.5.28-arm64-noads.apk
+          echo "98a4f0d89e288cec62e53692d0a005243e94d06bf77c87f6fd77dbd129531348  QzxySlim-6.5.28-arm64-noads.apk" | sha256sum -c -
+      - name: Upload single APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.0.0 QzxySlim-6.5.28-arm64-noads.apk --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Remove temporary part assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 23); do
+            n=$(printf "%03d" "$i")
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/v1.0.0" --jq ".assets[] | select(.name == \"QzxySlim-6.5.28-arm64-noads.apk.part${n}\") | .id")
+            if [ -n "$id" ]; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
+            fi
+          done
